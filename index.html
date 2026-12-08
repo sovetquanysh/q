@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b6b73">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мини-симулятор пласта</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#fafaf7;--fg:#1c1c1a;--mut:#6b6b64;--card:#fff;--line:#dcdcd2;--acc:#b4531a;--rock:#d9c7a8;--oil:#3a2a14;--ok:#2e7d32;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161612;--fg:#ecece4;--mut:#a2a298;--card:#201f1a;--line:#3a392f;--acc:#f08a4b;--rock:#5a4c36;--oil:#f08a4b;--ok:#7bd88f;--bad:#ff8a80}}
+:root[data-theme="dark"]{--bg:#161612;--fg:#ecece4;--mut:#a2a298;--card:#201f1a;--line:#3a392f;--acc:#f08a4b;--rock:#5a4c36;--oil:#f08a4b;--ok:#7bd88f;--bad:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:24px;margin:0}h2{font-size:19px;margin:0 0 6px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:7px 12px;cursor:pointer}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pg{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.pg.show{display:block}
+p.s{color:var(--mut);margin:0 0 12px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:10px 0}
+.row label{font-size:14px}.row output{font-weight:600;font-variant-numeric:tabular-nums}
+.row input{grid-column:1/3;width:100%;accent-color:var(--acc)}
+canvas{width:100%;height:auto;display:block;border-radius:8px}
+.res{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.res div{flex:1 1 140px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.res b{display:block;font-size:20px;color:var(--acc)}.res span{font-size:13px;color:var(--mut)}
+code{background:var(--bg);padding:1px 6px;border-radius:5px}
+.q{margin:14px 0}.q p{margin:0 0 6px;font-weight:600}.q button{display:block;width:100%;text-align:left;margin:5px 0}
+.fb{font-size:14px;min-height:20px}
+#v3{width:100%;aspect-ratio:16/10;border-radius:10px;background:var(--bg);border:1px solid var(--line);touch-action:none;cursor:grab;overflow:hidden;margin-bottom:6px}
+.lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin-top:10px}
+.lg label{display:flex;gap:8px;align-items:flex-start;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.lg i{width:12px;height:12px;border-radius:3px;margin-top:4px;flex:none}
+.lg small{color:var(--mut);display:block}
+ol.st{margin:10px 0 0;padding-left:20px;font-size:14px}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.65;letter-spacing:-0.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+main{max-width:820px}
+h1{font-size:28px;font-weight:700;letter-spacing:-0.02em}
+h2{font-size:22px;font-weight:700;letter-spacing:-0.01em;margin-bottom:8px}
+p.s{font-size:15.5px;line-height:1.65;max-width:68ch}
+.pg{box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);padding:20px}
+nav{gap:8px}
+nav button{border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px}
+button{font-family:inherit;transition:background .15s,border-color .15s,transform .05s}
+button:hover{border-color:var(--acc)}button:active{transform:scale(.98)}
+.row label{font-size:14.5px;font-weight:500}.row output{color:var(--acc);font-size:16px}
+.res div{border-radius:12px;padding:12px 14px;background:var(--bg)}.res b{font-size:24px;font-weight:700}.res span{font-size:13.5px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;padding:2px 7px}
+.q p{font-size:16.5px}.q button{padding:10px 14px}
+.dt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}.dt button{padding:6px 12px;font-size:14px;font-weight:600}
+.lg label{font-size:13.5px;line-height:1.45;padding:8px 10px}
+#v3{background:radial-gradient(circle at 50% 35%,var(--card),var(--bg))}
+
+:root{--bg:#e8eded;--card:#f8fbfa;--fg:#0f1f29;--mut:#566670;--line:#c3cfcf;--acc:#0b6b73;--rock:#cdbd9f;--oil:#2b1a08}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b161d;--card:#12232c;--fg:#e6eef0;--mut:#8da3ab;--line:#244049;--acc:#f0a23c;--rock:#4d4331;--oil:#f0a23c}:root:not([data-theme="light"]) button.on{color:#161006}}
+:root[data-theme="dark"]{--bg:#0b161d;--card:#12232c;--fg:#e6eef0;--mut:#8da3ab;--line:#244049;--acc:#f0a23c;--rock:#4d4331;--oil:#f0a23c}
+:root[data-theme="dark"] button.on{color:#161006}
+body{font-family:'IBM Plex Sans',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background-image:linear-gradient(color-mix(in srgb,var(--line) 50%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 50%,transparent) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
+h1{font-size:clamp(26px,6vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.1}
+nav{position:sticky;top:0;z-index:5;flex-wrap:nowrap;overflow-x:auto;padding:8px 0;margin:8px 0 14px;background:var(--bg);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{border-radius:4px;white-space:nowrap;flex:none}
+button{border-radius:4px}
+button:disabled{opacity:.45;cursor:not-allowed}button:disabled:hover{border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pg{border-radius:6px;border:1px solid var(--fg);box-shadow:5px 5px 0 var(--line)}
+.res div{border-radius:4px}
+#v3{border-radius:4px;border-color:var(--fg)}
+.dt button.on{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+@media(max-width:520px){main{padding:12px 12px 32px}.pg{padding:14px;box-shadow:3px 3px 0 var(--line)}}
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}.fx div{border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:var(--bg)}.fx span{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}.fx code{background:none;padding:0;font-size:15px;color:var(--acc);font-weight:600}</style>
+</head>
+<body>
+<main>
+<div class="top"><h1 data-t="title"></h1><div><button id="lr" class="on">RU</button> <button id="lk">ҚАЗ</button> <button id="le">EN</button></div></div>
+<nav id="nav"></nav>
+
+<div class="pg show" id="pg0"><h2 data-t="h0"></h2><p class="s" data-t="d0"></p>
+<div id="v3"></div>
+<div class="row"><label for="ex" data-t="ex"></label><output></output><input id="ex" type="range" min="0" max="150" value="40"></div>
+<div class="row"><label for="zm" data-t="zm"></label><output></output><input id="zm" type="range" min="60" max="220" value="100"></div>
+<button id="ar" class="on" data-t="ar"></button>
+<div class="lg" id="lg"></div></div>
+
+<div class="pg" id="pg1">
+<h2 data-t="h1"></h2><p class="s" data-t="d1"></p>
+<canvas id="c1" width="700" height="150"></canvas>
+<div class="row"><label for="k" data-t="k"></label><output id="ko"></output><input id="k" type="range" min="1" max="1000" value="100"></div>
+<div class="row"><label for="dp" data-t="dp"></label><output id="dpo"></output><input id="dp" type="range" min="1" max="200" value="50"></div>
+<div class="row"><label for="mu" data-t="mu"></label><output id="muo"></output><input id="mu" type="range" min="0.5" max="100" step="0.5" value="5"></div>
+<div class="row"><label for="L" data-t="L"></label><output id="Lo"></output><input id="L" type="range" min="1" max="500" value="100"></div>
+<div class="row"><label for="A" data-t="A"></label><output id="Ao"></output><input id="A" type="range" min="1" max="1000" value="100"></div>
+<div class="res"><div><b id="qd">0</b><span data-t="qd"></span></div><div><b id="vv">0</b><span data-t="vv"></span></div></div>
+</div>
+
+<div class="pg" id="pg2">
+<h2 data-t="hp"></h2><p class="s" data-t="dpm"></p>
+<canvas id="c5" width="700" height="300"></canvas>
+<div class="row"><label for="spm" data-t="spm"></label><output id="spmo"></output><input id="spm" type="range" min="2" max="12" value="6"></div>
+<ol class="st"><li data-t="p1"></li><li data-t="p2"></li><li data-t="p3"></li></ol>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<h2 data-t="h2"></h2><p class="s" data-t="d2"></p>
+<canvas id="c2" width="700" height="260"></canvas>
+<div class="row"><label for="q0" data-t="q0"></label><output id="q0o"></output><input id="q0" type="range" min="10" max="1000" value="300"></div>
+<div class="row"><label for="D" data-t="D"></label><output id="Do"></output><input id="D" type="range" min="0.05" max="1.5" step="0.05" value="0.3"></div>
+<div class="res"><div><b id="tot">0</b><span data-t="tot"></span></div></div>
+</div>
+
+<div class="pg" id="pg3">
+<h2 data-t="h3"></h2><p class="s" data-t="d3"></p>
+<canvas id="c3" width="700" height="280"></canvas>
+<div class="row"><label for="mo" data-t="mo"></label><output id="moo"></output><input id="mo" type="range" min="1" max="100" step="1" value="5"></div>
+<div class="row"><label for="swc" data-t="swc"></label><output id="swco"></output><input id="swc" type="range" min="0.05" max="0.4" step="0.01" value="0.2"></div>
+<div class="row"><label for="sor" data-t="sor"></label><output id="soro"></output><input id="sor" type="range" min="0.05" max="0.4" step="0.01" value="0.2"></div>
+<div class="res"><div><b id="sf">0</b><span data-t="sf"></span></div><div><b id="qi">0</b><span data-t="qi"></span></div><div><b id="rf">0</b><span data-t="rf"></span></div></div>
+</div>
+
+<div class="pg" id="pg4"><h2 data-t="h4"></h2><p class="s" data-t="d4"></p><div id="qz"></div></div>
+<div class="pg" id="pg5"><h2 data-t="h5"></h2><p class="s" data-t="d5"></p><div id="fm"></div></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+<script>
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const T={ru:{title:"Мини-симулятор пласта",n:["1. Пласт 3D","2. Дарси","3. Добыча","4. Заводнение","5. Задания","6. Формулы"],
+h0:"Что находится под землёй",d0:"Крути модель мышью или пальцем, колесо мыши — масштаб. Раздвинь слои, чтобы увидеть каждый. Нефть лежит в куполе под непроницаемой покрышкой, а скважина — это стальная труба к ней.",ex:"Раздвинуть слои",zm:"Масштаб",ar:"Автовращение",
+lay:[["Почва","Верхний слой, несколько метров."],["Глина","Плотный слой, плохо пропускает воду."],["Водоносный песчаник","Пористая порода, в порах вода."],["Покрышка","Непроницаемая порода: не даёт нефти и газу уйти вверх. Это «ловушка»."],["Коллектор","Пористый песчаник. Нефть сидит в порах, как вода в губке."],["Фундамент","Плотные кристаллические породы."],["Нефть","Лежит в куполе под покрышкой."],["Газ","Легче нефти, поэтому собирается на самом верху купола."],["Скважина","Стальная труба от поверхности до нефти."]],
+hp:"Как нефть поднимается на поверхность",dpm:"Когда давления в пласте не хватает, ставят насос. Станок-качалка двигает штангу вверх-вниз, а насос на дне подаёт нефть наверх.",spm:"Скорость качания, ходов/мин",
+p1:"Нефть течёт из пласта к скважине: давление в пласте выше, чем в трубе.",p2:"Штанговый насос на дне поднимает нефть вверх по трубе: каждый ход плунжера выталкивает порцию.",p3:"По трубопроводу нефть идёт в резервуар. Со временем давление падает и дебит снижается — это показывает график ниже.",
+h1:"Закон Дарси",d1:"Нефть течёт через породу: <code>q = k·A·ΔP / (μ·L)</code>. Больше проницаемость и перепад давления — больше поток. Гуще нефть и длиннее путь — меньше.",
+k:"Проницаемость k, мД",dp:"Перепад давления ΔP, бар",mu:"Вязкость нефти μ, сП",L:"Длина пути L, м",A:"Площадь сечения A, м²",qd:"дебит, м³/сут",vv:"скорость, м/сут",
+h2:"Кривая падения добычи",d2:"Давление в пласте падает, и дебит снижается: <code>q(t) = q₀·e<sup>−D·t</sup></code>.",q0:"Начальный дебит q₀, м³/сут",D:"Темп падения D, 1/год",tot:"добыча за 10 лет, тыс. м³",yr:"годы",
+h3:"Заводнение: вода вытесняет нефть",d3:"Закачиваем воду, она толкает нефть к скважине. Кривая — доля воды в потоке при данной водонасыщенности. Касательная из точки Swc показывает момент прорыва воды (метод Велджа).",
+mo:"Вязкость нефти μ, сП",swc:"Связанная вода Swc",sor:"Остаточная нефть Sor",sf:"Sw на фронте",qi:"закачано до прорыва, объёмов пор",rf:"нефтеотдача к прорыву",
+h4:"Задания",d4:"Новые 3 вопроса каждый день недели. Если сомневаешься, вернись на страницы симулятора и проверь ползунками.",h5:"Формулы",d5:"Справочник: физика, петрофизика, химическая и ядерная физика. Формулы связаны с тем, что ты крутишь ползунками на других страницах.",lock:"Открыт только сегодняшний день. Остальные дни откроются в свой черёд.",ok:"Верно!",no:"Не совсем. Проверь на странице симулятора.",
+Q:[["Вязкость нефти выросла в 2 раза, остальное то же. Что будет с дебитом?",["Вырастет в 2 раза","Упадёт в 2 раза","Не изменится"],1],
+["Перепад давления вырос в 3 раза. Что будет с дебитом?",["Вырастет в 3 раза","Упадёт в 3 раза","Не изменится"],0],
+["Нефть стала гуще. Что произойдёт при заводнении?",["Вода прорвётся раньше, нефтеотдача к прорыву ниже","Вода прорвётся позже","Ничего не изменится"],0]]},
+kk:{title:"Қабат шағын симуляторы",n:["1. Қабат 3D","2. Дарси","3. Өндіру","4. Суландыру","5. Тапсырмалар","6. Формулалар"],
+h0:"Жер астында не бар",d0:"Модельді тышқанмен немесе саусақпен айналдыр, дөңгелекпен масштабты өзгерт. Әр қабатты көру үшін қабаттарды ажырат. Мұнай өткізбейтін жабынның астындағы күмбезде жатыр, ал ұңғыма — оған баратын болат құбыр.",ex:"Қабаттарды ажырату",zm:"Масштаб",ar:"Автоайналу",
+lay:[["Топырақ","Жоғарғы қабат, бірнеше метр."],["Саз","Тығыз қабат, суды нашар өткізеді."],["Сулы құмтас","Кеуекті жыныс, кеуектерінде су бар."],["Жабын","Мұнай мен газдың жоғары кетуіне жол бермейтін өткізбейтін жыныс. Бұл — «тұзақ»."],["Коллектор","Кеуекті құмтас. Мұнай кеуектерде, губкадағы су сияқты."],["Іргетас","Тығыз кристалды жыныстар."],["Мұнай","Жабынның астында күмбезде жатады."],["Газ","Мұнайдан жеңіл, сондықтан күмбездің ең басына жиналады."],["Ұңғыма","Жер бетінен мұнайға дейінгі болат құбыр."]],
+hp:"Мұнай жер бетіне қалай көтеріледі",dpm:"Қабат қысымы жетпесе, сорап қояды. Станок-качалка штангаларды жоғары-төмен қозғайды, ал түбіндегі сорап мұнайды жоғары береді.",spm:"Тербеліс жылдамдығы, жүріс/мин",
+p1:"Мұнай қабаттан ұңғымаға ағады: қабаттағы қысым құбырдағыдан жоғары.",p2:"Түбіндегі штангалы сорап мұнайды құбыр бойымен көтереді: плунжердің әр жүрісі бір үлес итереді.",p3:"Мұнай құбыржол арқылы резервуарға барады. Уақыт өте қысым түседі, дебит азаяды — мұны төмендегі график көрсетеді.",
+h1:"Дарси заңы",d1:"Мұнай тау жыныс арқылы ағады: <code>q = k·A·ΔP / (μ·L)</code>. Өткізгіштік пен қысым айырымы артса, ағын көбейеді. Мұнай қоюланса және жол ұзарса, ағын азаяды.",
+k:"Өткізгіштік k, мД",dp:"Қысым айырымы ΔP, бар",mu:"Мұнай тұтқырлығы μ, сП",L:"Жол ұзындығы L, м",A:"Көлденең қима ауданы A, м²",qd:"дебит, м³/тәулік",vv:"жылдамдық, м/тәулік",
+h2:"Өндірудің төмендеу қисығы",d2:"Қабаттағы қысым түседі, дебит азаяды: <code>q(t) = q₀·e<sup>−D·t</sup></code>.",q0:"Бастапқы дебит q₀, м³/тәулік",D:"Төмендеу қарқыны D, 1/жыл",tot:"10 жылдағы өндіру, мың м³",yr:"жыл",
+h3:"Суландыру: су мұнайды ығыстырады",d3:"Суды айдаймыз, ол мұнайды ұңғымаға қарай итереді. Қисық — белгілі су қанығуындағы ағындағы судың үлесі. Swc нүктесінен жүргізілген жанама судың жарып өту сәтін көрсетеді (Веллж әдісі).",
+mo:"Мұнай тұтқырлығы μ, сП",swc:"Байланысқан су Swc",sor:"Қалдық мұнай Sor",sf:"Фронттағы Sw",qi:"жарып өтуге дейін айдалғаны, кеуек көлемі",rf:"жарып өту кезіндегі мұнай беру",
+h4:"Тапсырмалар",d4:"Аптаның әр күні 3 жаңа сұрақ. Күмәнің болса, симулятор беттеріне оралып, жүгірткілермен тексер.",h5:"Формулалар",d5:"Анықтамалық: физика, петрофизика, химиялық және ядролық физика. Формулалар басқа беттердегі жүгірткілермен байланысты.",lock:"Тек бүгінгі күн ашық. Қалған күндер өз кезегінде ашылады.",ok:"Дұрыс!",no:"Дәл емес. Симулятор бетінде тексеріп көр.",
+Q:[["Мұнай тұтқырлығы 2 есе өсті, қалғаны өзгермеді. Дебитке не болады?",["2 есе артады","2 есе азаяды","Өзгермейді"],1],
+["Қысым айырымы 3 есе өсті. Дебитке не болады?",["3 есе артады","3 есе азаяды","Өзгермейді"],0],
+["Мұнай қоюланды. Суландыруда не болады?",["Су ертерек жарып өтеді, жарып өту кезіндегі мұнай беру төмен","Су кешірек жарып өтеді","Ештеңе өзгермейді"],0]]}};
+T.en={title:"Mini Reservoir Simulator",n:["1. 3D reservoir","2. Darcy","3. Production","4. Waterflood","5. Tasks","6. Formulas"],
+h0:"What is underground",d0:"Rotate the model with mouse or finger, mouse wheel zooms. Spread the layers apart to see each one. Oil sits in a dome under an impermeable cap rock, and the well is a steel pipe down to it.",ex:"Spread layers",zm:"Zoom",ar:"Auto-rotate",
+lay:[["Soil","Top layer, a few metres."],["Clay","Dense layer, passes water poorly."],["Aquifer sandstone","Porous rock with water in its pores."],["Cap rock","Impermeable rock that stops oil and gas escaping upward. This is the trap."],["Reservoir","Porous sandstone. Oil sits in the pores like water in a sponge."],["Basement","Dense crystalline rock."],["Oil","Lies in the dome under the cap rock."],["Gas","Lighter than oil, so it collects at the very top of the dome."],["Well","Steel pipe from the surface to the oil."]],
+hp:"How oil gets to the surface",dpm:"When reservoir pressure is not enough, a pump is installed. The pumpjack moves the rod up and down, and the pump at the bottom lifts the oil.",spm:"Pumping speed, strokes/min",
+p1:"Oil flows from the reservoir to the well: reservoir pressure is higher than in the pipe.",p2:"The rod pump at the bottom lifts oil up the tubing: each plunger stroke pushes up one portion.",p3:"The pipeline carries oil to the tank. Over time pressure falls and the rate drops, as the chart below shows.",
+h1:"Darcy's law",d1:"Oil flows through rock: <code>q = k·A·ΔP / (μ·L)</code>. Higher permeability and pressure drop mean more flow. Thicker oil and a longer path mean less.",
+k:"Permeability k, mD",dp:"Pressure drop ΔP, bar",mu:"Oil viscosity μ, cP",L:"Path length L, m",A:"Cross-section A, m²",qd:"rate, m³/day",vv:"velocity, m/day",
+h2:"Production decline curve",d2:"Reservoir pressure falls and the rate declines: <code>q(t) = q₀·e<sup>−D·t</sup></code>.",q0:"Initial rate q₀, m³/day",D:"Decline rate D, 1/year",tot:"10-year production, thousand m³",yr:"years",
+h3:"Waterflooding: water displaces oil",d3:"We inject water and it pushes oil toward the well. The curve is the water fraction of the flow at a given water saturation. The tangent from point Swc gives the moment of water breakthrough (Welge method).",
+mo:"Oil viscosity μ, cP",swc:"Connate water Swc",sor:"Residual oil Sor",sf:"Sw at the front",qi:"injected until breakthrough, pore volumes",rf:"recovery at breakthrough",
+h4:"Tasks",d4:"3 new questions every day of the week. If unsure, go back to the simulator pages and check with the sliders.",h5:"Formulas",d5:"Reference: physics, petrophysics, chemical and nuclear physics. The formulas connect to what you move with the sliders on the other pages.",lock:"Only today is open. Other days unlock in their turn.",ok:"Correct!",no:"Not quite. Check it on the simulator page.",
+Q:[["Oil viscosity doubled, everything else the same. What happens to the rate?",["Doubles","Halves","No change"],1],["Pressure drop tripled. What happens to the rate?",["Triples","Drops to a third","No change"],0],["The oil got thicker. What happens in waterflooding?",["Water breaks through earlier, recovery at breakthrough is lower","Water breaks through later","Nothing changes"],0]]};
+const F=[[["Физика: основные формулы","Физика: негізгі формулалар","Physics: key formulas"],[
+["Скорость","Жылдамдық","Speed","v = s / t"],["Второй закон Ньютона","Ньютонның екінші заңы","Newton's second law","F = m·a"],["Давление","Қысым","Pressure","p = F / S"],["Кинетическая энергия","Кинетикалық энергия","Kinetic energy","E<sub>k</sub> = m·v² / 2"],["Потенциальная энергия","Потенциалдық энергия","Potential energy","E<sub>p</sub> = m·g·h"],["Работа","Жұмыс","Work","A = F·s"],["Мощность","Қуат","Power","N = A / t"],["Плотность","Тығыздық","Density","ρ = m / V"],["Количество теплоты","Жылу мөлшері","Heat","Q = c·m·ΔT"],["Уравнение газа","Газ теңдеуі","Ideal gas law","p·V = n·R·T"],["Закон Ома","Ом заңы","Ohm's law","I = U / R"],["Электрическая мощность","Электр қуаты","Electric power","P = U·I"],["Гидростатика","Гидростатика","Hydrostatic pressure","p = ρ·g·h"],["Сила Архимеда","Архимед күші","Buoyancy","F<sub>A</sub> = ρ·g·V"],["Бернулли","Бернулли","Bernoulli","p + ρv²/2 + ρgh = const"]]],
+[["Петрофизика","Петрофизика","Petrophysics"],[
+["Пористость","Кеуектілік","Porosity","φ = V<sub>пор</sub> / V<sub>общ</sub>"],["Насыщенность","Қанығу","Saturation","S<sub>o</sub> + S<sub>w</sub> + S<sub>g</sub> = 1"],["Закон Дарси","Дарси заңы","Darcy's law","q = k·A·ΔP / (μ·L)"],["Фактор пласта","Қабат факторы","Formation factor","F = R<sub>0</sub>/R<sub>w</sub> = a / φ<sup>m</sup>"],["Закон Арчи","Арчи заңы","Archie's law","S<sub>w</sub> = (a·R<sub>w</sub> / (φ<sup>m</sup>·R<sub>t</sub>))<sup>1/n</sup>"],["Запасы нефти","Мұнай қоры","Oil in place","N = V·φ·(1 − S<sub>w</sub>) / B<sub>o</sub>"],["Капиллярное давление","Капиллярлық қысым","Capillary pressure","p<sub>c</sub> = 2σ·cosθ / r"],["Подвижность","Қозғалғыштық","Mobility ratio","M = (k<sub>rw</sub>/μ<sub>w</sub>) / (k<sub>ro</sub>/μ<sub>o</sub>)"],["Коэффициент продуктивности","Өнімділік коэффициенті","Productivity index","J = q / (p<sub>пл</sub> − p<sub>заб</sub>)"],["Нефтеотдача","Мұнай беру","Recovery factor","RF = N<sub>p</sub> / N"],["Падение добычи","Өндірудің төмендеуі","Decline","q(t) = q₀·e<sup>−D·t</sup>"]]],
+[["Химическая и ядерная физика","Химиялық және ядролық физика","Chemical and nuclear physics"],[
+["Количество вещества","Зат мөлшері","Amount of substance","n = m / M"],["Кислотность","Қышқылдық","Acidity","pH = −lg[H<sup>+</sup>]"],["Скорость реакции","Реакция жылдамдығы","Reaction rate","v = k·[A]<sup>n</sup>"],["Аррениус","Аррениус","Arrhenius","k = A·e<sup>−E<sub>a</sub>/(R·T)</sup>"],["Горение метана","Метанның жануы","Methane combustion","CH₄ + 2O₂ → CO₂ + 2H₂O"],["Радиоактивный распад","Радиоактивті ыдырау","Radioactive decay","N = N₀·e<sup>−λ·t</sup>"],["Период полураспада","Жартылай ыдырау периоды","Half-life","T<sub>½</sub> = ln2 / λ"],["Активность","Белсенділік","Activity","A = λ·N"],["Энергия связи","Байланыс энергиясы","Binding energy","E = Δm·c²"],["Ослабление гамма-лучей (плотностной каротаж)","Гамма-сәулелердің әлсіреуі (тығыздық каротажы)","Gamma attenuation (density log)","I = I₀·e<sup>−μ·x</sup>"],["Уран-235: природный / обогащённый / обеднённый","Уран-235: табиғи / байытылған / кедейленген","Uranium-235: natural / enriched / depleted","0,72 % / 3–5 % / ≈0,2–0,3 %"]]]];
+function renderF(){const z=$('fm'),i={ru:0,kk:1,en:2}[lang];z.innerHTML='';F.forEach(([t,it])=>{const h=document.createElement('h2');h.textContent=t[i];h.style.marginTop='20px';z.appendChild(h);const g=document.createElement('div');g.className='fx';it.forEach(f=>{const d=document.createElement('div');d.innerHTML='<span></span><code></code>';d.firstChild.textContent=f[i];d.lastChild.innerHTML=f[3];g.appendChild(d)});z.appendChild(g)})}
+let lang='ru',cur=0,speed=1,parts=[];
+for(let i=0;i<40;i++)parts.push({x:Math.random()*700,y:30+Math.random()*90});
+function show(i){cur=i;[0,1,2,3,4,5].forEach(j=>$('pg'+j).classList.toggle('show',j===i));
+  [...$('nav').children].forEach((b,j)=>b.classList.toggle('on',j===i));draw2();draw3();resize3d();}
+function setLang(l){lang=l;document.documentElement.lang=l;$('lr').classList.toggle('on',l==='ru');$('lk').classList.toggle('on',l==='kk');$('le').classList.toggle('on',l==='en');
+  document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=T[l][e.dataset.t]);
+  $('nav').innerHTML='';T[l].n.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(i);$('nav').appendChild(b)});
+  renderQ();renderLg();renderF();show(cur);}
+function renderQ(){day=today;const z=$('qz');z.innerHTML='';const tb=document.createElement('div');tb.className='dt';DN[lang].forEach((n,j)=>{const b=document.createElement('button');b.textContent=j===today?n:'🔒 '+n;if(j===today)b.className='on';else b.disabled=true;tb.appendChild(b)});z.appendChild(tb);const h=document.createElement('p');h.className='s';h.textContent=T[lang].lock;z.appendChild(h);QX[lang][day].forEach(([p,o,c])=>{const d=document.createElement('div');d.className='q';
+  d.innerHTML='<p></p><span class="fb"></span>';d.firstChild.textContent=p;const fb=d.lastChild;
+  o.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;
+    b.onclick=()=>{const ok=i===c;fb.textContent=ok?T[lang].ok:T[lang].no;fb.style.color=ok?'var(--ok)':'var(--bad)'};d.insertBefore(b,fb)});z.appendChild(d)});}
+function darcy(){
+  const k=$('k').value*9.869233e-16,dp=$('dp').value*1e5,mu=$('mu').value*1e-3,L=+$('L').value,A=+$('A').value;
+  const qd=k*A*dp/(mu*L)*86400,v=qd/A;
+  $('ko').textContent=$('k').value;$('dpo').textContent=$('dp').value;$('muo').textContent=$('mu').value;$('Lo').textContent=L;$('Ao').textContent=A;
+  $('qd').textContent=qd<10?qd.toFixed(3):qd.toFixed(1);$('vv').textContent=v<10?v.toFixed(4):v.toFixed(2);
+  speed=Math.min(6,0.3+Math.log10(1+qd)*1.3);
+}
+function draw1(){
+  const g=hd('c1');g.clearRect(0,0,700,150);
+  g.fillStyle=css('--rock');g.fillRect(0,20,700,110);g.strokeStyle=css('--line');g.strokeRect(0,20,700,110);
+  g.fillStyle=css('--oil');parts.forEach(p=>{p.x+=speed;if(p.x>700)p.x=0;g.beginPath();g.arc(p.x,p.y+10,4,0,7);g.fill()});
+  requestAnimationFrame(draw1);
+}
+function axes(g,W,H,m){g.strokeStyle=css('--line');g.fillStyle=css('--mut');g.font='13px "IBM Plex Sans",system-ui,sans-serif';g.lineWidth=1;
+  g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m);g.lineTo(W-10,H-m);g.stroke();}
+function draw2(){
+  const q0=+$('q0').value,D=+$('D').value;$('q0o').textContent=q0;$('Do').textContent=D;
+  $('tot').textContent=(q0*365/D*(1-Math.exp(-D*10))/1000).toFixed(1);
+  const g=hd('c2'),W=700,H=260,m=40;g.clearRect(0,0,W,H);axes(g,W,H,m);
+  g.fillText('q',12,16);g.fillText(T[lang].yr,W-50,H-12);g.fillText(q0,4,28);
+  for(let y=0;y<=10;y+=2)g.fillText(y,m+(W-m-10)*y/10-4,H-m+16);
+  g.strokeStyle=css('--acc');g.lineWidth=3;g.beginPath();
+  for(let i=0;i<=100;i++){const t=i/10,q=q0*Math.exp(-D*t),x=m+(W-m-10)*t/10,y=(H-m)-(H-m-14)*q/q0;i?g.lineTo(x,y):g.moveTo(x,y)}
+  g.stroke();
+}
+function fw(sw,mo,swc,sor){const s=(sw-swc)/(1-swc-sor),krw=0.3*s*s,kro=0.9*(1-s)*(1-s);return krw/(krw+kro/mo)}
+function draw3(){
+  const mo=+$('mo').value,swc=+$('swc').value,sor=+$('sor').value;
+  $('moo').textContent=mo;$('swco').textContent=swc.toFixed(2);$('soro').textContent=sor.toFixed(2);
+  const g=hd('c3'),W=700,H=280,m=40;g.clearRect(0,0,W,H);
+  if(swc+sor>=0.95)return;
+  let best=0,sf=swc,ff=0;
+  for(let i=1;i<=400;i++){const sw=swc+(1-swc-sor)*i/400,f=fw(sw,mo,swc,sor),r=f/(sw-swc);if(r>best){best=r;sf=sw;ff=f}}
+  const Qi=(sf-swc)/ff;
+  $('sf').textContent=sf.toFixed(2);$('qi').textContent=Qi.toFixed(2);$('rf').textContent=(Qi/(1-swc)*100).toFixed(0)+'%';
+  axes(g,W,H,m);const X=s=>m+(W-m-10)*s,Y=f=>(H-m)-(H-m-14)*f;
+  g.fillText('fw',12,16);g.fillText('Sw',W-30,H-12);g.fillText('0',m-4,H-m+16);g.fillText('1',W-18,H-m+16);
+  g.strokeStyle=css('--mut');g.setLineDash([5,5]);g.beginPath();g.moveTo(X(swc),Y(0));g.lineTo(X(swc+Qi),Y(1));g.stroke();g.setLineDash([]);
+  g.strokeStyle=css('--acc');g.lineWidth=3;g.beginPath();
+  for(let i=0;i<=200;i++){const sw=swc+(1-swc-sor)*i/200,f=fw(sw,mo,swc,sor);i?g.lineTo(X(sw),Y(f)):g.moveTo(X(sw),Y(f))}
+  g.stroke();g.fillStyle=css('--acc');g.beginPath();g.arc(X(sf),Y(ff),6,0,7);g.fill();
+}
+const LAYC=['#7a5a3a','#a08968','#6aa8d8','#5d6168','#d8b26a','#3b3b44','#2b1a08','#f4e285','#c0c0c8'];
+let vis=LAYC.map(()=>true),ren,cam,scn,grp,M=[],rot={x:0.55,y:0.6},zoom=1,auto=true,drag=null;
+function renderLg(){const z=$('lg');z.innerHTML='';T[lang].lay.forEach((l,i)=>{const e=document.createElement('label');
+ e.innerHTML='<input type="checkbox"><i style="background:'+LAYC[i]+'"></i><span><b></b><small></small></span>';
+ const c=e.firstChild;c.checked=vis[i];c.onchange=()=>{vis[i]=c.checked;if(M[i])M[i].visible=c.checked};
+ e.querySelector('b').textContent=l[0];e.querySelector('small').textContent=l[1];z.appendChild(e)});}
+const dome=(x,z)=>1.1*Math.exp(-(x*x+z*z)/9.68);
+function dgeo(g){const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+dome(p.getX(i),p.getZ(i)));g.computeVertexNormals();return g}
+function layout(){const s=0.7+$('ex').value/100;for(let i=0;i<6;i++)M[i].position.y=(2.5-i)*s;
+ const ry=-1.5*s;M[6].position.y=ry;M[7].position.y=ry;const top=2.5*s+1.45,bot=ry+0.1;M[8].scale.y=top-bot;M[8].position.y=(top+bot)/2}
+function resize3d(){if(!ren)return;const v=$('v3'),w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function init3d(){const v=$('v3');if(!window.THREE){v.style.padding='24px';v.textContent='3D не загрузился. Проверь интернет и обнови страницу. / 3D жүктелмеді. Интернетті тексеріп, бетті жаңарт.';return}
+ try{ren=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){ren=null;v.style.padding='24px';v.textContent='3D не загрузился. Проверь интернет и обнови страницу. / 3D жүктелмеді. Интернетті тексеріп, бетті жаңарт.';return}ren.domElement.style.cssText='width:100%;height:100%;display:block';v.appendChild(ren.domElement);
+ scn=new THREE.Scene();cam=new THREE.PerspectiveCamera(40,1.6,0.1,100);
+ scn.add(new THREE.HemisphereLight(0xffffff,0x555566,0.85));const dl=new THREE.DirectionalLight(0xffffff,0.9);dl.position.set(6,10,8);scn.add(dl);const dl2=new THREE.DirectionalLight(0xbfd4ff,0.35);dl2.position.set(-7,4,-6);scn.add(dl2);
+ grp=new THREE.Group();scn.add(grp);
+ for(let i=0;i<6;i++){M[i]=new THREE.Mesh(dgeo(new THREE.BoxGeometry(8,0.7,8,40,1,40)),new THREE.MeshStandardMaterial({color:0xffffff,map:mkTex(i),roughness:0.9,metalness:0,transparent:true,opacity:i===4?0.55:0.92}));M[i].add(new THREE.LineSegments(new THREE.EdgesGeometry(M[i].geometry,30),new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:0.4})))}
+ const og=new THREE.SphereGeometry(1,64,32);og.scale(2.3,0.26,2.3);M[6]=new THREE.Mesh(dgeo(og),new THREE.MeshStandardMaterial({color:0x3a2208,emissive:0x1a0c03,roughness:0.25,metalness:0.15}));
+ const gg=new THREE.SphereGeometry(1,32,16);gg.scale(1.1,0.1,1.1);gg.translate(0,0.22,0);M[7]=new THREE.Mesh(dgeo(gg),new THREE.MeshStandardMaterial({color:0xf4e285,emissive:0x4a4012,roughness:0.5,transparent:true,opacity:0.9}));
+ M[8]=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,1,24),new THREE.MeshStandardMaterial({color:0xd0d0d8,metalness:0.85,roughness:0.3,emissive:0x2a2a30}));
+ M.forEach((m,i)=>{m.visible=vis[i];grp.add(m)});
+ v.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};v.setPointerCapture(e.pointerId);v.style.cursor='grabbing'});
+ v.addEventListener('pointermove',e=>{if(!drag)return;rot.y+=(e.clientX-drag.x)*0.01;rot.x=Math.max(-0.2,Math.min(1.5,rot.x+(e.clientY-drag.y)*0.01));drag={x:e.clientX,y:e.clientY}});
+ const up=()=>{drag=null;v.style.cursor='grab'};v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
+ v.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(0.6,Math.min(2.2,zoom*(1-e.deltaY*0.001)));$('zm').value=Math.round(zoom*100)},{passive:false});
+ $('zm').addEventListener('input',()=>{zoom=$('zm').value/100});$('ex').addEventListener('input',layout);
+ $('ar').onclick=()=>{auto=!auto;$('ar').classList.toggle('on',auto)};
+ window.addEventListener('resize',resize3d);layout();resize3d();}
+let last=performance.now(),ph=0,lvl=0.1,dots=[];for(let i=0;i<16;i++)dots.push(i/16);
+function pt(s){return s<0.3?[60+240*(s/0.3),258]:s<0.7?[300,258-176*((s-0.3)/0.4)]:[300+240*((s-0.7)/0.3),82]}
+function pump(dt){const g=hd('c5'),spm=+$('spm').value;$('spmo').textContent=spm;
+ ph+=dt*spm*Math.PI*2/60;const th=0.18*Math.sin(ph),P=[220,45],cx=Math.cos(th),sx=Math.sin(th);
+ g.clearRect(0,0,700,300);g.lineCap='round';
+ g.fillStyle=css('--rock');g.fillRect(0,90,700,210);
+ g.globalAlpha=0.55;g.fillStyle=css('--oil');g.fillRect(0,240,700,40);g.globalAlpha=1;
+ g.strokeStyle=css('--line');g.lineWidth=1;g.beginPath();g.moveTo(0,90);g.lineTo(700,90);g.stroke();
+ g.fillStyle=css('--card');g.fillRect(294,90,12,180);g.strokeRect(294,90,12,180);
+ g.strokeStyle=css('--line');g.lineWidth=10;g.beginPath();g.moveTo(300,90);g.lineTo(300,82);g.lineTo(540,82);g.stroke();
+ g.strokeStyle=css('--fg');g.lineWidth=2;g.strokeRect(540,30,100,60);
+ lvl+=dt*spm*0.004;if(lvl>0.95)lvl=0.05;g.fillStyle=css('--oil');g.fillRect(541,89-58*lvl,98,58*lvl);
+ const Hx=P[0]+80*cx,Hy=P[1]+80*sx,Cx=P[0]-70*cx,Cy=P[1]-70*sx;
+ g.strokeStyle=css('--fg');g.lineWidth=4;g.beginPath();g.moveTo(205,90);g.lineTo(P[0],P[1]);g.lineTo(235,90);g.stroke();
+ g.lineWidth=7;g.beginPath();g.moveTo(Cx,Cy);g.lineTo(Hx,Hy);g.stroke();
+ g.fillStyle=css('--acc');g.fillRect(Cx-16,Cy-4,24,28);g.fillStyle=css('--fg');g.beginPath();g.arc(Hx,Hy,8,0,7);g.fill();
+ const py=215+(Hy-45);g.lineWidth=2;g.beginPath();g.moveTo(300,Hy);g.lineTo(300,py);g.stroke();
+ g.strokeStyle=css('--acc');g.strokeRect(293,190,14,56);g.fillStyle=css('--acc');g.fillRect(295,py,10,12);
+ g.fillStyle=css('--oil');dots=dots.map(s=>(s+dt*spm*0.02)%1);dots.forEach(s=>{const p=pt(s);g.beginPath();g.arc(p[0],p[1],3.5,0,7);g.fill()});
+ [[120,224,1],[330,170,2],[590,18,3]].forEach(([x,y,n])=>{g.fillStyle=css('--acc');g.beginPath();g.arc(x,y,11,0,7);g.fill();g.fillStyle='#fff';g.font='bold 13px system-ui';g.textAlign='center';g.fillText(n,x,y+4.5);g.textAlign='left'});
+ g.lineWidth=1}
+function tick(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(cur===0&&ren){if(auto&&!drag)rot.y+=dt*0.4;grp.rotation.y=rot.y;grp.rotation.x=rot.x;cam.position.set(0,0,21/zoom);cam.lookAt(0,0,0);ren.render(scn,cam)}
+ if(cur===2)pump(dt);requestAnimationFrame(tick)}
+function hd(id){const c=$(id),r=Math.min(3,window.devicePixelRatio||1);if(!c.dataset.hd){c.dataset.hd=1;c.width*=r;c.height*=r}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);return g}
+function mkTex(i){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=LAYC[i];x.fillRect(0,0,256,256);
+ const n=[1800,900,2600,1200,3200,2200][i];
+ for(let k=0;k<n;k++){x.fillStyle=Math.random()<0.5?'rgba(0,0,0,'+(0.05+Math.random()*0.12)+')':'rgba(255,255,255,'+(0.04+Math.random()*0.1)+')';const s=i===5?1+Math.random()*3:0.6+Math.random()*2.2;x.fillRect(Math.random()*256,Math.random()*256,s,s)}
+ if(i===1||i===3){x.strokeStyle='rgba(0,0,0,0.12)';for(let k=0;k<14;k++){const y=Math.random()*256;x.beginPath();x.moveTo(0,y);x.lineTo(256,y+Math.random()*10-5);x.stroke()}}
+ const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+const DN={ru:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],kk:['Дс','Сс','Ср','Бс','Жм','Сб','Жс'],en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']};
+const today=(new Date().getDay()+6)%7;let day=today;
+const QX={ru:[T.ru.Q,
+[['Какой слой не даёт нефти и газу уйти вверх?',['Покрышка','Почва','Водоносный песчаник'],0],['Где в куполе собирается газ?',['Под нефтью','На самом верху, над нефтью','Внутри скважины'],1],['Где находится нефть в коллекторе?',['В большой пустой пещере','В стальной трубе','В порах породы, как вода в губке'],2]],
+[['Проницаемость выросла в 4 раза, остальное то же. Что будет с дебитом?',['Упадёт в 4 раза','Вырастет в 4 раза','Не изменится'],1],['Длина пути потока выросла в 2 раза. Что будет с дебитом?',['Вырастет в 2 раза','Не изменится','Упадёт в 2 раза'],2],['Площадь сечения выросла в 5 раз. Что будет с дебитом?',['Вырастет в 5 раз','Упадёт в 5 раз','Не изменится'],0]],
+[['Что делает станок-качалка?',['Качает штангу вверх-вниз и приводит в действие насос на дне','Бурит новую скважину','Закачивает воду в пласт'],0],['Скорость качания увеличили. Что обычно происходит с добычей?',['Добыча всегда падает','Добыча растёт, пока пласт успевает отдавать нефть','Ничего не меняется'],1],['Почему нефть течёт из пласта к скважине?',['Из-за ветра','Давление в пласте выше, чем в скважине','Нефть всегда тяжелее воды'],1]],
+[['Что показывает кривая падения добычи?',['Как дебит снижается со временем','Как растёт цена нефти','Глубину скважины'],0],['Темп падения D увеличили. Что станет с кривой?',['Она будет падать медленнее','Она будет падать быстрее','Не изменится'],1],['Начальный дебит вырос вдвое, D тот же. Что будет с добычей за 10 лет?',['Вырастет вдвое','Не изменится','Упадёт вдвое'],0]],
+[['Зачем закачивают воду в пласт?',['Чтобы охладить породу','Чтобы вытеснять нефть к добывающей скважине','Чтобы нефть стала гуще'],1],['Вода намного жиже нефти. Как она будет двигаться?',['Быстрее нефти, проскакивая вперёд','Медленнее нефти','Точно с той же скоростью'],0],['Что такое прорыв воды?',['Поломка насоса','Момент, когда вода доходит до добывающей скважины','Утечка нефти из резервуара'],1]],
+[['Что находится прямо над нефтью в куполе?',['Почва','Газ','Фундамент'],1],['Перепад давления уменьшили вдвое. Что будет с дебитом?',['Упадёт вдвое','Вырастет вдвое','Не изменится'],0],['Что обычно происходит с дебитом скважины со временем?',['Всегда растёт','Не меняется','Снижается, потому что падает пластовое давление'],2]]],
+kk:[T.kk.Q,
+[['Қай қабат мұнай мен газдың жоғары кетуіне жол бермейді?',['Жабын','Топырақ','Сулы құмтас'],0],['Күмбезде газ қайда жиналады?',['Мұнайдың астында','Ең жоғарыда, мұнайдың үстінде','Ұңғыманың ішінде'],1],['Коллектордағы мұнай қайда орналасқан?',['Үлкен бос үңгірде','Болат құбырда','Жыныстың кеуектерінде, губкадағы су сияқты'],2]],
+[['Өткізгіштік 4 есе өсті, қалғаны өзгермеді. Дебитке не болады?',['4 есе азаяды','4 есе артады','Өзгермейді'],1],['Ағын жолының ұзындығы 2 есе өсті. Дебитке не болады?',['2 есе артады','Өзгермейді','2 есе азаяды'],2],['Көлденең қима ауданы 5 есе өсті. Дебитке не болады?',['5 есе артады','5 есе азаяды','Өзгермейді'],0]],
+[['Станок-качалка не істейді?',['Штангаларды жоғары-төмен қозғап, түбіндегі сорапты жұмыс істетеді','Жаңа ұңғыма бұрғылайды','Қабатқа су айдайды'],0],['Тербеліс жылдамдығын арттырдық. Өндіріске не болады?',['Өндіру әрқашан азаяды','Қабат мұнайды үлгеріп беріп тұрса, өндіру артады','Ештеңе өзгермейді'],1],['Мұнай қабаттан ұңғымаға неге ағады?',['Желге байланысты','Қабаттағы қысым ұңғымадағыдан жоғары','Мұнай әрқашан судан ауыр'],1]],
+[['Өндірудің төмендеу қисығы нені көрсетеді?',['Дебиттің уақыт өте қалай азаятынын','Мұнай бағасының қалай өсетінін','Ұңғыманың тереңдігін'],0],['Төмендеу қарқыны D артты. Қисыққа не болады?',['Баяуырақ түседі','Жылдамырақ түседі','Өзгермейді'],1],['Бастапқы дебит екі есе өсті, D сол күйінде. 10 жылдағы өндіру?',['Екі есе артады','Өзгермейді','Екі есе азаяды'],0]],
+[['Қабатқа неге су айдайды?',['Жынысты суыту үшін','Мұнайды өндіруші ұңғымаға қарай ығыстыру үшін','Мұнай қоюлансын деп'],1],['Су мұнайдан әлдеқайда сұйық. Ол қалай қозғалады?',['Мұнайдан жылдам, алға озып кетеді','Мұнайдан баяу','Дәл сол жылдамдықпен'],0],['Судың жарып өтуі деген не?',['Сорап бұзылуы','Судың өндіруші ұңғымаға жеткен сәті','Резервуардан мұнай ағуы'],1]],
+[['Күмбезде мұнайдың дәл үстінде не бар?',['Топырақ','Газ','Іргетас'],1],['Қысым айырымы екі есе азайса, дебитке не болады?',['Екі есе азаяды','Екі есе артады','Өзгермейді'],0],['Ұңғыма дебиті уақыт өте не болады?',['Әрқашан артады','Өзгермейді','Азаяды, өйткені қабат қысымы түседі'],2]]]};
+QX.en=[T.en.Q,
+[['Which layer stops oil and gas escaping upward?',['Cap rock','Soil','Aquifer sandstone'],0],['Where does gas collect in the dome?',['Under the oil','At the very top, above the oil','Inside the well'],1],['Where is the oil in the reservoir?',['In a big empty cave','In a steel pipe','In the rock pores, like water in a sponge'],2]],
+[['Permeability grew 4 times, all else equal. What happens to the rate?',['Drops 4 times','Grows 4 times','No change'],1],['The flow path length doubled. What happens to the rate?',['Doubles','No change','Halves'],2],['The cross-section grew 5 times. What happens to the rate?',['Grows 5 times','Drops 5 times','No change'],0]],
+[['What does a pumpjack do?',['Moves the rod up and down to drive the pump at the bottom','Drills a new well','Injects water into the reservoir'],0],['Pumping speed was increased. What usually happens to production?',['It always drops','It grows while the reservoir can keep supplying oil','Nothing changes'],1],['Why does oil flow from the reservoir to the well?',['Because of wind','Reservoir pressure is higher than in the well','Oil is always heavier than water'],1]],
+[['What does the decline curve show?',['How the rate falls over time','How the oil price grows','The depth of the well'],0],['The decline rate D was increased. What happens to the curve?',['It falls more slowly','It falls faster','No change'],1],['Initial rate doubled, same D. What happens to 10-year production?',['It doubles','No change','It halves'],0]],
+[['Why is water injected into the reservoir?',['To cool the rock','To push oil toward the producing well','To make oil thicker'],1],['Water is much thinner than oil. How does it move?',['Faster than oil, rushing ahead','Slower than oil','At exactly the same speed'],0],['What is water breakthrough?',['A pump failure','The moment water reaches the producing well','Oil leaking from the tank'],1]],
+[['What is directly above the oil in the dome?',['Soil','Gas','Basement'],1],['The pressure drop was halved. What happens to the rate?',['Halves','Doubles','No change'],0],['What usually happens to a well rate over time?',['Always grows','Stays the same','Declines, because reservoir pressure falls'],2]]];
+['k','dp','mu','L','A'].forEach(i=>$(i).addEventListener('input',darcy));
+['q0','D'].forEach(i=>$(i).addEventListener('input',draw2));
+['mo','swc','sor'].forEach(i=>$(i).addEventListener('input',draw3));
+$('lr').onclick=()=>setLang('ru');$('lk').onclick=()=>setLang('kk');$('le').onclick=()=>setLang('en');
+setInterval(()=>{if((new Date().getDay()+6)%7!==today)location.reload()},60000);darcy();setLang('ru');draw1();init3d();requestAnimationFrame(tick);
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
