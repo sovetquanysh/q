@@ -320,6 +320,7 @@ QX.en=[T.en.Q,
 $('lr').onclick=()=>setLang('ru');$('lk').onclick=()=>setLang('kk');$('le').onclick=()=>setLang('en');
 setInterval(()=>{if((new Date().getDay()+6)%7!==today)location.reload()},60000);darcy();setLang('ru');draw1();init3d();requestAnimationFrame(tick);
 </script>
+<script src="objects.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
